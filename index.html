@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Yummy Crush | Ultra Blast</title>
+    <style>
+        :root {
+            --p1: #ff758c; --p2: #ff7eb3;
+            --primary: #ff4757;
+            --glass: rgba(255, 255, 255, 0.9);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; touch-action: none; user-select: none; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', sans-serif; height: 100vh; overflow: hidden;
+            background: radial-gradient(circle, #fff0f3 0%, #ffc1cc 100%);
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        /* --- GLOWING BACKGROUND ANIMATION --- */
+        body::before {
+            content: ''; position: fixed; inset: 0;
+            background: linear-gradient(125deg, #ff9a9e, #fad0c4, #fbc2eb, #a1c4fd);
+            background-size: 400% 400%; animation: glowBG 10s ease infinite;
+            z-index: -1; opacity: 0.6;
+        }
+        @keyframes glowBG { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+        /* --- LOGO & INTRO --- */
+        .screen { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; z-index: 10; padding-top: 15vh; }
+        .active { display: flex; animation: fadeIn 0.4s ease; }
+
+        .logo-box {
+            position: relative; margin-bottom: 20px;
+            animation: bounce 2s infinite ease-in-out;
+        }
+        .logo-circle {
+            width: 120px; height: 120px; background: #fff; border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+            display: flex; align-items: center; justify-content: center; font-size: 4rem;
+            box-shadow: 0 10px 30px rgba(255, 71, 87, 0.4); border: 4px solid var(--primary);
+        }
+        .logo-text {
+            font-size: 3.5rem; font-weight: 900; color: #fff;
+            text-shadow: 4px 4px 0px var(--primary), 8px 8px 20px rgba(0,0,0,0.2);
+            line-height: 0.8; margin-top: 15px; text-align: center;
+        }
+        @keyframes bounce { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-15px) rotate(2deg); } }
+
+        /* --- BUTTONS --- */
+        .btn-play {
+            margin-top: 40px; background: var(--primary); color: white; border: none;
+            padding: 20px 60px; border-radius: 50px; font-size: 1.8rem; font-weight: 900;
+            box-shadow: 0 10px 0 #b33939; cursor: pointer; transition: 0.1s;
+        }
+        .btn-play:active { transform: translateY(5px); box-shadow: 0 5px 0 #b33939; }
+
+        /* --- GAME UI --- */
+        .hud {
+            width: 90%; max-width: 400px; display: flex; justify-content: space-between;
+            background: var(--glass); padding: 15px 25px; border-radius: 20px; margin: 10px 0;
+            backdrop-filter: blur(10px); box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .stat-val { font-size: 1.8rem; font-weight: 900; color: var(--primary); }
+
+        #board {
+            display: grid; grid-template-columns: repeat(8, 1fr);
+            width: 95vw; height: 95vw; max-width: 420px; max-height: 420px;
+            background: rgba(255,255,255,0.8); border-radius: 15px; padding: 6px; gap: 4px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1); border: 4px solid #fff;
+        }
+
+        .tile {
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.8rem; background: #fff; border-radius: 10px;
+            box-shadow: inset 0 -4px 0 rgba(0,0,0,0.05);
+            transition: transform 0.2s, background 0.2s;
+        }
+        .tile.blast { animation: blastAnim 0.4s ease-out forwards; z-index: 10; }
+        @keyframes blastAnim {
+            0% { transform: scale(1); filter: brightness(2); }
+            50% { transform: scale(1.5); }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        .shake { animation: shake 0.3s; }
+        @keyframes shake { 0%, 100% { transform: translate(0,0); } 25% { transform: translate(5px, 5px); } 75% { transform: translate(-5px, -5px); } }
+
+        /* --- FOOTER --- */
+        footer { margin-top: auto; padding-bottom: 20px; text-align: center; color: white; }
+        .social-btn { display: inline-block; margin: 10px; padding: 10px 20px; background: rgba(255,255,255,0.2); border-radius: 20px; text-decoration: none; color: #fff; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div id="screen-start" class="screen active">
+        <div class="logo-box">
+            <div class="logo-circle">🍎</div>
+        </div>
+        <div class="logo-text">YUMMY<br>CRUSH</div>
+        <button class="btn-play" onclick="startSequence()">PLAY</button>
+        
+        <footer>
+            <p style="font-weight: bold; text-shadow: 0 2px 4px rgba(0,0,0,0.3);">Created By Muzamil</p>
+            <a href="https://www.facebook.com/share/1HnU5FCMGs/" class="social-btn">Facebook</a>
+            <a href="mailto:muzmailzalim@gmail.com" class="social-btn">Email</a>
+        </footer>
+    </div>
+
+    <div id="screen-game" class="screen" style="padding-top: 5vh;">
+        <div class="hud">
+            <div style="text-align:center"><small>MOVES</small><br><span id="moves" class="stat-val">30</span></div>
+            <div style="text-align:center"><small>SCORE</small><br><span id="score" class="stat-val">0</span></div>
+        </div>
+        <div id="board"></div>
+        <button onclick="location.reload()" style="background:none; border:none; color:white; font-weight:bold; margin-top:20px; text-decoration:underline;">RESTART GAME</button>
+    </div>
+
+    <script>
+        const FOODS = ['🍎', '🍇', '🍓', '🍒', '🍍', '🍉', '🍊', '🍋'];
+        let grid = [], score = 0, moves = 30, isProcessing = false;
+        let startX, startY, currentR, currentC;
+
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        /* --- LOUD BLAST SOUND ENGINE --- */
+        function playBlastSound() {
+            // Layer 1: The "Boom" (Low Frequency)
+            osc(100, 'triangle', 0.4, 0.4);
+            // Layer 2: The "Pop" (High Frequency)
+            osc(800, 'sine', 0.2, 0.2);
+            // Layer 3: Noise for Texture
+            const bufferSize = 2 * audioCtx.sampleRate,
+            noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate),
+            output = noiseBuffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) output[i] = Math.random() * 2 - 1;
+            const whiteNoise = audioCtx.createBufferSource();
+            whiteNoise.buffer = noiseBuffer;
+            const noiseGain = audioCtx.createGain();
+            noiseGain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+            noiseGain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+            whiteNoise.connect(noiseGain);
+            noiseGain.connect(audioCtx.destination);
+            whiteNoise.start(); whiteNoise.stop(audioCtx.currentTime + 0.2);
+        }
+
+        function osc(freq, type, dur, vol) {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = type; o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            o.frequency.exponentialRampToValueAtTime(10, audioCtx.currentTime + dur);
+            g.gain.setValueAtTime(vol, audioCtx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+            o.connect(g); g.connect(audioCtx.destination);
+            o.start(); o.stop(audioCtx.currentTime + dur);
+        }
+
+        function startSequence() {
+            audioCtx.resume();
+            osc(500, 'sine', 0.1, 0.1);
+            document.getElementById('screen-start').classList.remove('active');
+            document.getElementById('screen-game').classList.add('active');
+            initGame();
+        }
+
+        function initGame() {
+            score = 0; moves = 30;
+            document.getElementById('score').innerText = score;
+            document.getElementById('moves').innerText = moves;
+            const board = document.getElementById('board');
+            board.innerHTML = '';
+            grid = [];
+            for(let r=0; r<8; r++) {
+                grid[r] = [];
+                for(let c=0; c<8; c++) {
+                    let food;
+                    do { food = FOODS[Math.floor(Math.random()*FOODS.length)]; } 
+                    while((c>1 && grid[r][c-1]===food && grid[r][c-2]===food)||(r>1 && grid[r-1][c]===food && grid[r-2][c]===food));
+                    grid[r][c] = food;
+                    const tile = document.createElement('div');
+                    tile.className = 'tile';
+                    tile.id = `t-${r}-${c}`;
+                    tile.innerText = food;
+                    tile.addEventListener('touchstart', (e) => {
+                        if(isProcessing) return;
+                        startX = e.touches[0].clientX; startY = e.touches[0].clientY;
+                        currentR = r; currentC = c;
+                    });
+                    tile.addEventListener('touchend', handleSwap);
+                    board.appendChild(tile);
+                }
+            }
+        }
+
+        async function handleSwap(e) {
+            if(isProcessing || !startX) return;
+            const dx = e.changedTouches[0].clientX - startX;
+            const dy = e.changedTouches[0].clientY - startY;
+            let tr = currentR, tc = currentC;
+
+            if(Math.abs(dx) > Math.abs(dy)) { if(Math.abs(dx)>30) tc += dx>0?1:-1; }
+            else { if(Math.abs(dy)>30) tr += dy>0?1:-1; }
+
+            if(tr>=0 && tr<8 && tc>=0 && tc<8 && (tr!==currentR || tc!==currentC)) {
+                isProcessing = true;
+                [grid[currentR][currentC], grid[tr][tc]] = [grid[tr][tc], grid[currentR][currentC]];
+                render();
+                await new Promise(res => setTimeout(res, 250));
+                
+                if(checkMatches().length > 0) {
+                    moves--; document.getElementById('moves').innerText = moves;
+                    await processMatches();
+                } else {
+                    [grid[currentR][currentC], grid[tr][tc]] = [grid[tr][tc], grid[currentR][currentC]];
+                    render();
+                }
+                isProcessing = false;
+            }
+            startX = null;
+        }
+
+        function checkMatches() {
+            let m = [];
+            for(let r=0; r<8; r++) for(let c=0; c<6; c++) 
+                if(grid[r][c]===grid[r][c+1] && grid[r][c]===grid[r][c+2]) m.push({r,c},{r,c:c+1},{r,c:c+2});
+            for(let c=0; c<8; c++) for(let r=0; r<6; r++) 
+                if(grid[r][c]===grid[r+1][c] && grid[r][c]===grid[r+2][c]) m.push({r,c},{r:r+1,c},{r:r+2,c});
+            return m;
+        }
+
+        async function processMatches() {
+            let matches = checkMatches();
+            if(matches.length === 0) return;
+
+            playBlastSound();
+            document.getElementById('board').classList.add('shake');
+            setTimeout(() => document.getElementById('board').classList.remove('shake'), 300);
+
+            score += matches.length * 10;
+            document.getElementById('score').innerText = score;
+
+            matches.forEach(m => document.getElementById(`t-${m.r}-${m.c}`).classList.add('blast'));
+            await new Promise(res => setTimeout(res, 400));
+
+            matches.forEach(m => grid[m.r][m.c] = null);
+            for(let c=0; c<8; c++) {
+                let empty = 0;
+                for(let r=7; r>=0; r--) {
+                    if(grid[r][c]===null) empty++;
+                    else if(empty>0) { grid[r+empty][c]=grid[r][c]; grid[r][c]=null; }
+                }
+                for(let r=0; r<empty; r++) grid[r][c] = FOODS[Math.floor(Math.random()*FOODS.length)];
+            }
+            render();
+            await new Promise(res => setTimeout(res, 300));
+            await processMatches();
+        }
+
+        function render() {
+            for(let r=0; r<8; r++) for(let c=0; c<8; c++) {
+                const t = document.getElementById(`t-${r}-${c}`);
+                t.innerText = grid[r][c];
+                t.classList.remove('blast');
+            }
+        }
+    </script>
+</body>
+</html>
